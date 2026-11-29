@@ -94,6 +94,11 @@ class EngineTest extends TestCase
                 return ($options['return_slow_promise_result'] ?? false) ? new SyncTask(null) : null;
             }
 
+            public function updateIndex(Index $index, array $options = []): TaskInterface|null
+            {
+                throw new \LogicException('Not implemented.');
+            }
+
             /** @return list<string> */
             public function getDroppedIndexes(): array
             {

@@ -205,7 +205,7 @@ final class Engine implements EngineInterface
         foreach ($reindexProvidersPerIndex as $index => $reindexProviders) {
             if (
                 $reindexConfig->shouldDropIndex()
-                && (null === $reindexConfig->getIndex() || $reindexConfig->getIndex() === $index)
+                && (null === $reindexConfig->getIndexName() || $reindexConfig->getIndexName() === $index)
                 && $this->existIndex($index)
             ) {
                 $task = $this->dropIndex($index, ['return_slow_promise_result' => true]);
