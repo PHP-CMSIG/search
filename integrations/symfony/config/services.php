@@ -72,7 +72,7 @@ return static function (ContainerConfigurator $container) {
     $container->services()
         ->set('cmsig_seal.adapter_factory', AdapterFactory::class)
             ->args([
-                tagged_iterator('cmsig_seal.adapter_factory', null, 'getName'),
+                tagged_iterator('cmsig_seal.adapter_factory', 'name'),
             ])
         ->alias(AdapterFactory::class, 'cmsig_seal.adapter_factory');
 
