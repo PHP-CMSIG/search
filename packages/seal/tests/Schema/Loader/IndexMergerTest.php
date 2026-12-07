@@ -26,7 +26,7 @@ class IndexMergerTest extends TestCase
     public function testMergeIndexes(): void
     {
         $merger = new IndexMerger();
-        $original = new Index('blog', ['id' => new Field\IdentifierField('id')], [
+        $original = new Index('blog', ['id' => new Field\IdentifierField('id', sortable: true)], [
             'keep' => true,
             'nested' => ['keep' => true, 'replace' => 'old'],
         ]);

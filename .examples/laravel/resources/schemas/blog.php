@@ -6,7 +6,7 @@ use CmsIg\Seal\Schema\Field;
 use CmsIg\Seal\Schema\Index;
 
 return new Index('blog', [
-    'id' => new Field\IdentifierField('id'),
+    'id' => new Field\IdentifierField('id', sortable: false),
     'title' => new Field\TextField('title'),
     'description' => new Field\TextField('description', options: ['option1' => true]),
     'blocks' => new Field\TypedField('blocks', 'type', [

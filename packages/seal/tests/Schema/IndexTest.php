@@ -25,7 +25,7 @@ class IndexTest extends TestCase
     public function testIndex(): void
     {
         $index = new Index('test', [
-            'uuid' => new Field\IdentifierField('uuid'),
+            'uuid' => new Field\IdentifierField('uuid', sortable: true),
             'title_underline' => new Field\TextField('title_underline'),
             'descriptionCamelCase' => new Field\TextField('descriptionCamelCase'),
             'number01' => new Field\TextField('number01'),
@@ -46,7 +46,7 @@ class IndexTest extends TestCase
     public function testIdentifierFieldSortableByDefault(): void
     {
         $index = new Index('test', [
-            'uuid' => new Field\IdentifierField('uuid'),
+            'uuid' => new Field\IdentifierField('uuid', sortable: true),
         ]);
 
         $this->assertTrue($index->getIdentifierField()->sortable);
@@ -70,7 +70,7 @@ class IndexTest extends TestCase
         $this->expectExceptionMessage('A field named "title" does not match key "name" in index "test"');
 
         new Index('test', [
-            'uuid' => new Field\IdentifierField('uuid'),
+            'uuid' => new Field\IdentifierField('uuid', sortable: true),
             'name' => new Field\TextField('title'),
         ]);
     }
@@ -81,7 +81,7 @@ class IndexTest extends TestCase
         $this->expectExceptionMessage('A field named "uuid" does not match key "id" in index "test"');
 
         new Index('test', [
-            'id' => new Field\IdentifierField('uuid'),
+            'id' => new Field\IdentifierField('uuid', sortable: true),
         ]);
     }
 
@@ -91,7 +91,7 @@ class IndexTest extends TestCase
         $this->expectExceptionMessage('A field named "title" does not match key "name" in index "test"');
 
         new Index('test', [
-            'uuid' => new Field\IdentifierField('uuid'),
+            'uuid' => new Field\IdentifierField('uuid', sortable: true),
             'object' => new Field\ObjectField('object', [
                 'name' => new Field\TextField('title'),
             ]),
@@ -105,7 +105,7 @@ class IndexTest extends TestCase
         $this->expectExceptionMessage('A field named "' . $fieldName . '" in index "test" uses unsupported format');
 
         new Index('test', [
-            'uuid' => new Field\IdentifierField('uuid'),
+            'uuid' => new Field\IdentifierField('uuid', sortable: true),
             $fieldName => new Field\TextField($fieldName),
         ]);
     }
@@ -117,7 +117,7 @@ class IndexTest extends TestCase
         $this->expectExceptionMessage('A field named "' . $fieldName . '" in index "test" uses unsupported format');
 
         new Index('test', [
-            'uuid' => new Field\IdentifierField('uuid'),
+            'uuid' => new Field\IdentifierField('uuid', sortable: true),
             'object' => new Field\ObjectField('object', [
                 $fieldName => new Field\TextField($fieldName),
             ]),
@@ -127,7 +127,7 @@ class IndexTest extends TestCase
     public function testGetFieldByPathObject(): void
     {
         $index = new Index('test', [
-            'uuid' => new Field\IdentifierField('uuid'),
+            'uuid' => new Field\IdentifierField('uuid', sortable: true),
             'object' => new Field\ObjectField('object', [
                 'name' => new Field\TextField('name'),
             ]),
@@ -141,7 +141,7 @@ class IndexTest extends TestCase
     public function testGetFieldByPathType(): void
     {
         $index = new Index('test', [
-            'uuid' => new Field\IdentifierField('uuid'),
+            'uuid' => new Field\IdentifierField('uuid', sortable: true),
             'blocks' => new Field\TypedField('blocks', 'type', [
                 'text' => [
                     'title' => new Field\TextField('title'),
@@ -163,7 +163,7 @@ class IndexTest extends TestCase
     public function testGetOptions(): void
     {
         $index = new Index('test', [
-            'uuid' => new Field\IdentifierField('uuid'),
+            'uuid' => new Field\IdentifierField('uuid', sortable: true),
         ], [
             'key' => 'value',
         ]);
@@ -204,5 +204,26 @@ class IndexTest extends TestCase
         yield ['field$ollar'];
         yield ['field#hash'];
         yield ['123'];
+    }
+
+    public function testIdentifierFieldWithoutSortableIsDeprecated(): void
+    {
+        $deprecations = [];
+        \set_error_handler(static function (int $level, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, \E_USER_DEPRECATED);
+
+        try {
+            $implicit = new Field\IdentifierField('id');
+            $explicit = new Field\IdentifierField('id', sortable: false);
+        } finally {
+            \restore_error_handler();
+        }
+
+        $this->assertTrue($implicit->sortable);
+        $this->assertFalse($explicit->sortable);
+        $this->assertCount(1, $deprecations);
     }
 }
