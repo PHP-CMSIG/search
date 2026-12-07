@@ -123,7 +123,7 @@ class IndexMergerTest extends TestCase
     public function testIdentifierOptionsAreMerged(): void
     {
         $old = new Field\IdentifierField('id', sortable: true, options: ['odm' => ['type' => 'int'], 'replace' => 'old']);
-        $new = new Field\IdentifierField('id', sortable: false, options: ['replace' => 'new']);
+        $new = new Field\IdentifierField('id', options: ['replace' => 'new']);
 
         $merged = (new IndexMerger())->mergeFields(['id' => $old], ['id' => $new])['id'];
 

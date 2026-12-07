@@ -20,6 +20,7 @@ use CmsIg\Seal\Adapter\SearcherInterface;
 use CmsIg\Seal\Engine;
 use CmsIg\Seal\Reindex\DynamicReindexProviderInterface;
 use CmsIg\Seal\Reindex\ReindexConfig;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use CmsIg\Seal\Schema\Field\IdentifierField;
 use CmsIg\Seal\Schema\Index;
 use CmsIg\Seal\Schema\Schema;
@@ -199,5 +200,68 @@ class EngineTest extends TestCase
             [] !== $expectedProvidedIndexes ? [[$schema->indexes['simple'], [['id' => 'reindexed']], [], $config->getBulkSize(), $options]] : [],
             $indexer->getBulkCalls(),
         );
+    }
+
+    /**
+     * @return iterable<string, array{StaticReindexProviderInterface, int}>
+     */
+    public static function provideStaticReindexProviders(): iterable
+    {
+        yield 'static provider' => [
+            new class() implements StaticReindexProviderInterface {
+                public function total(): int
+                {
+                    return 1;
+                }
+
+                public function provide(ReindexConfig $reindexConfig): \Generator
+                {
+                    yield ['id' => 'reindexed'];
+                }
+
+                public function getIndexName(): string
+                {
+                    return 'simple';
+                }
+            },
+            0,
+        ];
+    }
+
+    #[DataProvider('provideStaticReindexProviders')]
+    public function testStaticReindexProvider(StaticReindexProviderInterface $provider, int $expectedDeprecations): void
+    {
+        $schema = new Schema(['simple' => new Index('simple', ['id' => new IdentifierField('id')])]);
+
+        $schemaManager = $this->createStub(SchemaManagerInterface::class);
+        $schemaManager->method('existIndex')->willReturn(true);
+
+        $documents = [];
+        $indexer = $this->createStub(IndexerInterface::class);
+        $indexer->method('bulk')->willReturnCallback(static function (Index $index, iterable $saveDocuments) use (&$documents): null {
+            $documents = [...$saveDocuments];
+
+            return null;
+        });
+
+        $adapter = $this->createStub(AdapterInterface::class);
+        $adapter->method('getSchemaManager')->willReturn($schemaManager);
+        $adapter->method('getIndexer')->willReturn($indexer);
+
+        $deprecations = [];
+        \set_error_handler(static function (int $level, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, \E_USER_DEPRECATED);
+
+        try {
+            (new Engine($adapter, $schema))->reindex([$provider], ReindexConfig::create());
+        } finally {
+            \restore_error_handler();
+        }
+
+        self::assertSame([['id' => 'reindexed']], $documents);
+        self::assertCount($expectedDeprecations, $deprecations);
     }
 }
