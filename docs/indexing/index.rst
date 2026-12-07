@@ -58,13 +58,18 @@ Reindex operations
 
 To reindex documents it is required to create atleast one ReindexProvider for
 the index you want to reindex. The ReindexProvider is a class which implements
-the ``ReindexProviderInterface`` and provides the documents for your index.
+the ``StaticReindexProviderInterface`` and provides the documents for your index.
+
+.. note::
+
+    Since SEAL 0.12.20 the ``ReindexProviderInterface`` with its static ``getIndex`` method is deprecated.
+    Implement the ``StaticReindexProviderInterface`` with a ``getIndexName`` method instead.
 
 .. code-block:: php
 
     <?php
 
-    class BlogReindexProvider implements ReindexProviderInterface
+    class BlogReindexProvider implements StaticReindexProviderInterface
     {
         public function total(): ?int
         {
@@ -95,7 +100,7 @@ the ``ReindexProviderInterface`` and provides the documents for your index.
             ];
         }
 
-        public static function getIndex(): string
+        public function getIndexName(): string
         {
             return 'blog';
         }

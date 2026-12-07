@@ -17,6 +17,7 @@ use CmsIg\Seal\Integration\Yii\Command\IndexDropCommand;
 use CmsIg\Seal\Integration\Yii\Command\ReindexCommand;
 use CmsIg\Seal\Reindex\DynamicReindexProviderInterface;
 use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use Psr\Container\ContainerInterface;
 
 /** @var \Yiisoft\Config\Config $config */
@@ -43,16 +44,16 @@ $diConfig[ReindexCommand::class] = static function (ContainerInterface $containe
     /** @var EngineRegistry $engineRegistry */
     $engineRegistry = $container->get(EngineRegistry::class);
 
-    /** @var array<DynamicReindexProviderInterface|ReindexProviderInterface> $reindexProviders */
+    /** @var array<DynamicReindexProviderInterface|ReindexProviderInterface|StaticReindexProviderInterface> $reindexProviders */
     $reindexProviders = [];
     foreach ($reindexProviderNames as $reindexProviderName) {
         $reindexProvider = $container->get($reindexProviderName);
 
-        if (!$reindexProvider instanceof ReindexProviderInterface && !$reindexProvider instanceof DynamicReindexProviderInterface) {
+        if (!$reindexProvider instanceof ReindexProviderInterface && !$reindexProvider instanceof StaticReindexProviderInterface && !$reindexProvider instanceof DynamicReindexProviderInterface) {
             throw new \RuntimeException(\sprintf(
                 'Reindex provider "%s" does not implement "%s" or "%s".',
                 $reindexProviderName,
-                ReindexProviderInterface::class,
+                StaticReindexProviderInterface::class,
                 DynamicReindexProviderInterface::class,
             ));
         }

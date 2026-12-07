@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace CmsIg\Seal\Reindex;
 
+/**
+ * @deprecated since 0.12.20, use the StaticReindexProviderInterface instead
+ */
 interface ReindexProviderInterface
 {
     /**

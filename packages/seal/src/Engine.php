@@ -18,6 +18,7 @@ use CmsIg\Seal\Exception\DocumentNotFoundException;
 use CmsIg\Seal\Reindex\DynamicReindexProviderInterface;
 use CmsIg\Seal\Reindex\ReindexConfig;
 use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use CmsIg\Seal\Schema\Schema;
 use CmsIg\Seal\Search\Condition\IdentifierCondition;
 use CmsIg\Seal\Search\SearchBuilder;
@@ -150,7 +151,7 @@ final class Engine implements EngineInterface
         callable|null $progressCallback = null,
         array $options = [],
     ): TaskInterface|null {
-        /** @var array<string, array<DynamicReindexProviderInterface|ReindexProviderInterface>> $reindexProvidersPerIndex */
+        /** @var array<string, array<DynamicReindexProviderInterface|ReindexProviderInterface|StaticReindexProviderInterface>> $reindexProvidersPerIndex */
         $reindexProvidersPerIndex = [];
         /** @var array<string, string> $identifiersPerIndex */
         $identifiersPerIndex = [];
@@ -168,14 +169,21 @@ final class Engine implements EngineInterface
                 continue;
             }
 
-            if (!isset($this->schema->indexes[$reindexProvider::getIndex()])) {
+            if ($reindexProvider instanceof StaticReindexProviderInterface) {
+                $providerIndex = $reindexProvider->getIndexName();
+            } else {
+                @\trigger_error(\sprintf('Implementing "%s" is deprecated since 0.12.20 and will no longer be supported in 0.13, implement "%s" with a "getIndexName" method instead.', ReindexProviderInterface::class, StaticReindexProviderInterface::class), \E_USER_DEPRECATED);
+                $providerIndex = $reindexProvider::getIndex();
+            }
+
+            if (!isset($this->schema->indexes[$providerIndex])) {
                 continue;
             }
 
-            $identifiersPerIndex[$reindexProvider::getIndex()] = $this->schema->indexes[$reindexProvider::getIndex()]->getIdentifierField()->name;
+            $identifiersPerIndex[$providerIndex] = $this->schema->indexes[$providerIndex]->getIdentifierField()->name;
 
-            if ($reindexProvider::getIndex() === $reindexConfig->getIndexName() || null === $reindexConfig->getIndexName()) {
-                $reindexProvidersPerIndex[$reindexProvider::getIndex()][] = $reindexProvider;
+            if ($providerIndex === $reindexConfig->getIndexName() || null === $reindexConfig->getIndexName()) {
+                $reindexProvidersPerIndex[$providerIndex][] = $reindexProvider;
             }
         }
 

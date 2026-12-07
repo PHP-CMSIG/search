@@ -20,6 +20,7 @@ use CmsIg\Seal\Engine;
 use CmsIg\Seal\EngineInterface;
 use CmsIg\Seal\Reindex\DynamicReindexProviderInterface;
 use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use CmsIg\Seal\Schema\Loader\PhpFileLoader;
 use CmsIg\Seal\Schema\Loader\PrefixLoader;
 use CmsIg\Seal\Schema\Schema;
@@ -132,6 +133,9 @@ final class SealBundle extends AbstractBundle
         }
 
         $builder->registerForAutoconfiguration(ReindexProviderInterface::class)
+            ->addTag('cmsig_seal.reindex_provider');
+
+        $builder->registerForAutoconfiguration(StaticReindexProviderInterface::class)
             ->addTag('cmsig_seal.reindex_provider');
 
         $builder->registerForAutoconfiguration(DynamicReindexProviderInterface::class)
