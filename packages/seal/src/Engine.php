@@ -157,7 +157,7 @@ final class Engine implements EngineInterface
         foreach ($reindexProviders as $reindexProvider) {
             if ($reindexProvider instanceof DynamicReindexProviderInterface) {
                 foreach ($this->schema->indexes as $indexName => $schemaIndex) {
-                    if ($indexName !== $reindexConfig->getIndex() && null !== $reindexConfig->getIndex()) {
+                    if ($indexName !== $reindexConfig->getIndexName() && null !== $reindexConfig->getIndexName()) {
                         continue;
                     }
 
@@ -174,7 +174,7 @@ final class Engine implements EngineInterface
 
             $identifiersPerIndex[$reindexProvider::getIndex()] = $this->schema->indexes[$reindexProvider::getIndex()]->getIdentifierField()->name;
 
-            if ($reindexProvider::getIndex() === $reindexConfig->getIndex() || null === $reindexConfig->getIndex()) {
+            if ($reindexProvider::getIndex() === $reindexConfig->getIndexName() || null === $reindexConfig->getIndexName()) {
                 $reindexProvidersPerIndex[$reindexProvider::getIndex()][] = $reindexProvider;
             }
         }
@@ -186,7 +186,7 @@ final class Engine implements EngineInterface
         foreach ($reindexProvidersPerIndex as $index => $reindexProviders) {
             if (
                 $reindexConfig->shouldDropIndex()
-                && (null === $reindexConfig->getIndex() || $reindexConfig->getIndex() === $index)
+                && (null === $reindexConfig->getIndexName() || $reindexConfig->getIndexName() === $index)
                 && $this->existIndex($index)
             ) {
                 $task = $this->dropIndex($index, ['return_slow_promise_result' => true]);
@@ -247,7 +247,7 @@ final class Engine implements EngineInterface
         }
 
         if ([] !== $documentIdsToDelete) {
-            $index = $reindexConfig->getIndex();
+            $index = $reindexConfig->getIndexName();
             \assert(null !== $index, 'Index must be set if identifiers are given in reindex config.');
             $tasks[] = $this->bulk($index, [], \array_keys($documentIdsToDelete), $reindexConfig->getBulkSize(), $options);
         }

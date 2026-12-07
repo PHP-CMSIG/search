@@ -25,9 +25,19 @@ final class ReindexConfig
      */
     private array $identifiers = [];
 
-    public function getIndex(): string|null
+    public function getIndexName(): string|null
     {
         return $this->index;
+    }
+
+    /**
+     * @deprecated since 0.12.20, use getIndexName() instead
+     */
+    public function getIndex(): string|null
+    {
+        @\trigger_error(\sprintf('"%s::getIndex()" is deprecated since 0.12.20 and will be removed in 0.13, use "getIndexName()" instead.', self::class), \E_USER_DEPRECATED);
+
+        return $this->getIndexName();
     }
 
     public function shouldDropIndex(): bool
