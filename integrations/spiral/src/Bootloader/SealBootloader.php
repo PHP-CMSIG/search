@@ -36,6 +36,7 @@ use CmsIg\Seal\Integration\Spiral\Console\IndexDropCommand;
 use CmsIg\Seal\Integration\Spiral\Console\ReindexCommand;
 use CmsIg\Seal\Reindex\DynamicReindexProviderInterface;
 use CmsIg\Seal\Reindex\ReindexProviderInterface;
+use CmsIg\Seal\Reindex\StaticReindexProviderInterface;
 use CmsIg\Seal\Schema\Loader\LoaderInterface;
 use CmsIg\Seal\Schema\Loader\PhpFileLoader;
 use CmsIg\Seal\Schema\Loader\PrefixLoader;
@@ -184,11 +185,11 @@ final class SealBootloader extends Bootloader
                 foreach ($reindexProviderNames as $reindexProviderName) {
                     $reindexProvider = $container->get($reindexProviderName);
 
-                    if (!$reindexProvider instanceof ReindexProviderInterface && !$reindexProvider instanceof DynamicReindexProviderInterface) {
+                    if (!$reindexProvider instanceof ReindexProviderInterface && !$reindexProvider instanceof StaticReindexProviderInterface && !$reindexProvider instanceof DynamicReindexProviderInterface) {
                         throw new \RuntimeException(\sprintf(
                             'Reindex provider "%s" does not implement "%s" or "%s".',
                             $reindexProviderName,
-                            ReindexProviderInterface::class,
+                            StaticReindexProviderInterface::class,
                             DynamicReindexProviderInterface::class,
                         ));
                     }
