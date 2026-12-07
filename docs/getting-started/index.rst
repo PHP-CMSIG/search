@@ -480,7 +480,7 @@ In this section we will create a first schema for our ``Index``:
 
             $schema = new Schema([
                 'blog' => new Index('blog', [
-                    'id' => new Field\IdentifierField('id'),
+                    'id' => new Field\IdentifierField('id', sortable: false),
                     'title' => new Field\TextField('title'),
                     'description' => new Field\TextField('description'),
                     'tags' => new Field\TextField('tags', multiple: true, filterable: true),
@@ -499,7 +499,7 @@ In this section we will create a first schema for our ``Index``:
             use CmsIg\Seal\Schema\Index;
 
             return new Index('blog', [
-                'id' => new Field\IdentifierField('id'),
+                'id' => new Field\IdentifierField('id', sortable: false),
                 'title' => new Field\TextField('title'),
                 'description' => new Field\TextField('description'),
                 'tags' => new Field\TextField('tags', multiple: true, filterable: true),
@@ -517,7 +517,7 @@ In this section we will create a first schema for our ``Index``:
             use CmsIg\Seal\Schema\Index;
 
             return new Index('blog', [
-                'id' => new Field\IdentifierField('id'),
+                'id' => new Field\IdentifierField('id', sortable: false),
                 'title' => new Field\TextField('title'),
                 'description' => new Field\TextField('description'),
                 'tags' => new Field\TextField('tags', multiple: true, filterable: true),
@@ -535,7 +535,7 @@ In this section we will create a first schema for our ``Index``:
             use CmsIg\Seal\Schema\Index;
 
             return new Index('blog', [
-                'id' => new Field\IdentifierField('id'),
+                'id' => new Field\IdentifierField('id', sortable: false),
                 'title' => new Field\TextField('title'),
                 'description' => new Field\TextField('description'),
                 'tags' => new Field\TextField('tags', multiple: true, filterable: true),
@@ -553,7 +553,7 @@ In this section we will create a first schema for our ``Index``:
             use CmsIg\Seal\Schema\Index;
 
             return new Index('blog', [
-                'id' => new Field\IdentifierField('id'),
+                'id' => new Field\IdentifierField('id', sortable: false),
                 'title' => new Field\TextField('title'),
                 'description' => new Field\TextField('description'),
                 'tags' => new Field\TextField('tags', multiple: true, filterable: true),
@@ -571,7 +571,7 @@ In this section we will create a first schema for our ``Index``:
             use CmsIg\Seal\Schema\Index;
 
             return new Index('blog', [
-                'id' => new Field\IdentifierField('id'),
+                'id' => new Field\IdentifierField('id', sortable: false),
                 'title' => new Field\TextField('title'),
                 'description' => new Field\TextField('description'),
                 'tags' => new Field\TextField('tags', multiple: true, filterable: true),

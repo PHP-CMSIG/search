@@ -101,12 +101,13 @@ The following field definition will show us how to define our ``Identifier`` fie
     use CmsIg\Seal\Schema\Index;
 
     $index = new Index('blog', [
-        'id' => new Field\IdentifierField('id'),
+        'id' => new Field\IdentifierField('id', sortable: false),
     ]);
 
 **Options:**
 
-The ``Identifier`` field type is always ``filterable``. It is ``sortable`` by default, which can be disabled:
+The ``Identifier`` field type is always ``filterable``. Whether it is ``sortable`` should be defined explicitly, as sortable fields can require additional
+replicas on some search engines (e.g. Algolia):
 
 .. code-block:: php
 
@@ -115,6 +116,11 @@ The ``Identifier`` field type is always ``filterable``. It is ``sortable`` by de
     use CmsIg\Seal\Schema\Field;
 
     new Field\IdentifierField('id', sortable: false);
+
+.. note::
+
+    Since SEAL 0.12.20 not passing ``sortable`` is deprecated. It currently defaults to ``true``,
+    in 0.13 it will default to ``false``. Pass ``sortable: true`` if you sort by the identifier.
 
 .. include:: ../_shared/identifier-value.rst
 
@@ -786,7 +792,7 @@ Can be saved in an ``Index`` via the following ``Index`` and ``Field`` definitio
     use CmsIg\Seal\Schema\Index;
 
     $index = new Index('blog', [
-        'uuid' => new Field\IdentifierField('uuid'),
+        'uuid' => new Field\IdentifierField('uuid', sortable: false),
         'title' => new Field\TextField('title'),
         'header' => new Field\TypedField('header', 'type', [
             'image' => [
@@ -839,7 +845,7 @@ look like this:
     use CmsIg\Seal\Schema\Index;
 
     $index = new Index('blog', [
-        'uuid' => new Field\IdentifierField('uuid'),
+        'uuid' => new Field\IdentifierField('uuid', sortable: false),
         'title' => new Field\TextField('title'),
         'description' => new Field\TextField('description'),
         'url' => new Field\TextField('url'),

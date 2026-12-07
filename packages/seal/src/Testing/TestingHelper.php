@@ -46,7 +46,7 @@ final class TestingHelper
         \assert(\is_string($prefix), 'Environment variable TEST_INDEX_PREFIX must be a string');
 
         $complexFields = [
-            'uuid' => new Field\IdentifierField('uuid'),
+            'uuid' => new Field\IdentifierField('uuid', sortable: true),
             'title' => new Field\TextField('title', sortable: true),
             'locale' => new Field\TextField('locale', searchable: false, filterable: true),
             'header' => new Field\TypedField('header', 'type', [
@@ -88,7 +88,7 @@ final class TestingHelper
         ];
 
         $simpleFields = [
-            'id' => new Field\IdentifierField('id'),
+            'id' => new Field\IdentifierField('id', sortable: true),
             'title' => new Field\TextField('title'),
         ];
 

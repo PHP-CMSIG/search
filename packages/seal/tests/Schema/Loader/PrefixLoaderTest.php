@@ -28,7 +28,7 @@ class PrefixLoaderTest extends TestCase
     public function testPrefixPreservesKeysAndSchemaContents(): void
     {
         $source = new Schema([
-            'logical' => new Index('physical', ['id' => new Field\IdentifierField('id')], ['nested' => ['keep' => true]]),
+            'logical' => new Index('physical', ['id' => new Field\IdentifierField('id', sortable: true)], ['nested' => ['keep' => true]]),
             'blog' => new Index('prefix_blog', []),
         ]);
         $inner = $this->createMock(LoaderInterface::class);

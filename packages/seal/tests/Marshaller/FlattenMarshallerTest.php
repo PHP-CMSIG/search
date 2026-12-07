@@ -158,7 +158,7 @@ class FlattenMarshallerTest extends TestCase
                 ],
             ],
             [
-                'uuid' => new Field\IdentifierField('uuid'),
+                'uuid' => new Field\IdentifierField('uuid', sortable: true),
                 'title' => new Field\TextField('title'),
                 'header' => new Field\TypedField('header', 'type', [
                     'image' => [
@@ -226,7 +226,7 @@ class FlattenMarshallerTest extends TestCase
                 'object.secondaryObject.tertiaryObject.quaternaryObject.media' => [3, 4],
             ],
             [
-                'uuid' => new Field\IdentifierField('uuid'),
+                'uuid' => new Field\IdentifierField('uuid', sortable: true),
                 'object' => new Field\ObjectField('object', [
                     'title' => new Field\TextField('title'),
                     'secondaryObject' => new Field\ObjectField('secondaryObject', [
@@ -294,7 +294,7 @@ class FlattenMarshallerTest extends TestCase
                 'object.secondaryObject.tertiaryObject.quaternaryObject.media' => [3, 4, 8, 9],
             ],
             [
-                'uuid' => new Field\IdentifierField('uuid'),
+                'uuid' => new Field\IdentifierField('uuid', sortable: true),
                 'object' => new Field\ObjectField('object', [
                     'title' => new Field\TextField('title'),
                     'secondaryObject' => new Field\ObjectField('secondaryObject', [
@@ -406,7 +406,7 @@ class FlattenMarshallerTest extends TestCase
                 'blocks.embed.media' => ['https://www.youtube.com/watch?v=iYM2zFP3Zn0'],
             ],
             [
-                'uuid' => new Field\IdentifierField('uuid'),
+                'uuid' => new Field\IdentifierField('uuid', sortable: true),
                 'blocks' => new Field\TypedField('blocks', 'type', [
                     'text' => [
                         'title' => new Field\TextField('title'),
@@ -494,7 +494,7 @@ class FlattenMarshallerTest extends TestCase
                 'blocks.secondaryBlocks.media' => [3, 4, 3, 4, 3, 4, 3, 4],
             ],
             [
-                'uuid' => new Field\IdentifierField('uuid'),
+                'uuid' => new Field\IdentifierField('uuid', sortable: true),
                 'blocks' => new Field\ObjectField('blocks', [
                     'title' => new Field\TextField('title'),
                     'description' => new Field\TextField('description'),

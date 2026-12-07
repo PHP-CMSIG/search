@@ -55,8 +55,8 @@ class EngineTest extends TestCase
     public function testDynamicReindexDropSelection(string|null $index, bool $dropIndex, bool $indexExists, array $selectedIndexes, array $expectedDrops, array $expectedCreates): void
     {
         $schema = new Schema([
-            'simple' => new Index('simple', ['id' => new IdentifierField('id')]),
-            'complex' => new Index('complex', ['uuid' => new IdentifierField('uuid')]),
+            'simple' => new Index('simple', ['id' => new IdentifierField('id', sortable: true)]),
+            'complex' => new Index('complex', ['uuid' => new IdentifierField('uuid', sortable: true)]),
         ]);
         $config = ReindexConfig::create()->withIndex($index)->withDropIndex($dropIndex);
         $options = ['return_slow_promise_result' => true];

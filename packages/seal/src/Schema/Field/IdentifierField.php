@@ -33,10 +33,16 @@ namespace CmsIg\Seal\Schema\Field;
 final class IdentifierField extends AbstractField
 {
     /**
+     * @param bool|null $sortable Not passing it is deprecated since 0.12.20, the default changes from true to false in 0.13
      * @param array<string, mixed> $options
      */
-    public function __construct(string $name, bool $sortable = true, array $options = [])
+    public function __construct(string $name, bool|null $sortable = null, array $options = [])
     {
+        if (null === $sortable) {
+            @\trigger_error(\sprintf('Not passing $sortable to "%s" is deprecated since 0.12.20, the default changes from true to false in 0.13.', self::class), \E_USER_DEPRECATED);
+            $sortable = true;
+        }
+
         parent::__construct(
             $name,
             multiple: false,
