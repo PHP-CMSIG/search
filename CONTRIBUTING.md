@@ -31,6 +31,10 @@ across packages.
 
 ## Install dependencies
 
+First fork [PHP-CMSIG/search](https://github.com/PHP-CMSIG/search) to your own
+GitHub account and clone your fork. All contributors, including core maintainers,
+must commit and push changes to their own fork and open pull requests from it.
+
 Run the following commands from the repository root. On a feature branch based on
 `0.12`, set the Composer root version so local path packages satisfy the `^0.12`
 dependency constraints:
@@ -162,7 +166,10 @@ Open `docs/_build/index.html` to preview the generated documentation.
 
 ## Submit a pull request
 
-- Branch from the release branch you intend to target and open the PR against it.
+- In your own fork, branch from the release branch you intend to target, commit
+  and push your changes there, and open a PR against that release branch in
+  `PHP-CMSIG/search`. This workflow applies to everyone, including core maintainers;
+  do not push contribution branches directly to the upstream repository.
 - Follow the surrounding code style and add or update tests alongside the affected
   package's existing tests. Check affected adapters or example applications when
   changing shared behavior.
