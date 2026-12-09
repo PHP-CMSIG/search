@@ -54,7 +54,8 @@ used by several different frameworks and search clients.
 For a focused core change, install only its dependencies instead:
 
 ```bash
-composer --working-dir=packages/seal install
+cd packages/seal
+composer install
 ```
 
 Use the same approach with the directory of the adapter, integration, or example
@@ -63,26 +64,32 @@ configured path repositories.
 
 ## Run tests and checks
 
-For the core package:
+From the package directory (for example, `packages/seal`), run:
 
 ```bash
-composer --working-dir=packages/seal test
-composer --working-dir=packages/seal lint
+composer test
+composer lint
 ```
 
 `lint` runs PHPStan, PHP CS Fixer and Rector in dry-run mode, and Composer
 validation. To apply formatting and Rector changes, run:
 
 ```bash
-composer --working-dir=packages/seal fix
+composer fix
 ```
 
-Review the resulting diff and rerun tests and lint. Replace `packages/seal` with
-the affected package directory to run its scripts. The core and Memory adapter
+Review the resulting diff and rerun tests and lint. Navigate to the affected
+package directory to run its scripts. The core and Memory adapter
 tests do not need an external search service, making them useful starting points.
 
-After installing dependencies at the root, these commands run the corresponding
-scripts across the monorepository:
+Return to the repository root before running checks across the monorepository.
+For example, from `packages/seal`:
+
+```bash
+cd ../..
+```
+
+After installing dependencies at the root, run:
 
 ```bash
 composer test
@@ -99,7 +106,7 @@ run by CI.
 ## Test with a search service
 
 Service-backed adapters provide Docker Compose configuration in their directory.
-For example, to test Meilisearch:
+For example, starting from the repository root, test Meilisearch with:
 
 ```bash
 cd packages/seal-meilisearch-adapter
