@@ -89,10 +89,30 @@ For example, from `packages/seal`:
 cd ../..
 ```
 
-After installing dependencies at the root, run:
+After installing dependencies at the root, start the shared search services and
+run all tests:
 
 ```bash
+export ALGOLIA_DSN='algolia://YOUR_APPLICATION_ID:YOUR_ADMIN_API_KEY'
+docker compose up --wait
 composer test
+docker compose down
+```
+
+The root [`docker-compose.yml`](docker-compose.yml) provides Elasticsearch,
+OpenSearch, Meilisearch, Redis, Typesense, and Solr for both adapter tests and
+example applications. Elasticsearch uses port `9200` and OpenSearch uses `9201`.
+Stop any package or example Compose stacks first so their published ports do not
+conflict with the root stack. Run `docker compose down` when finished, including
+after a failed test run.
+
+Algolia is a hosted service and requires credentials for your own test account;
+the root Compose stack does not provide it. Export `ALGOLIA_DSN` in the shell
+running `composer test`, replacing the placeholders above with your credentials.
+
+Run repository-wide lint or apply fixes from the root with:
+
+```bash
 composer lint
 composer fix
 ```
@@ -106,6 +126,7 @@ run by CI.
 ## Test with a search service
 
 Service-backed adapters provide Docker Compose configuration in their directory.
+Use these for testing one adapter without starting the full root stack.
 For example, starting from the repository root, test Meilisearch with:
 
 ```bash
