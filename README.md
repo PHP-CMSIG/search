@@ -148,6 +148,11 @@ The following projects in the past target a similar problem:
 - [https://github.com/Mezcalito/ux-search/](https://github.com/Mezcalito/ux-search/) (Doctrine, Meilisearch, Algolia: Symfony UX focused)
 - [https://github.com/rollerworks/search](https://github.com/rollerworks/search) (Doctrine DBAL, Doctrine ORM, ElasticSearch: focused on Query building)
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for repository structure, dependency installation,
+tests, development checks, and documentation builds.
+
 ## 📩 Authors
 
 - [Alexander Schranz](https://github.com/alexander-schranz/)
