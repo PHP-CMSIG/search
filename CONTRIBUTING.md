@@ -106,9 +106,11 @@ Stop any package or example Compose stacks first so their published ports do not
 conflict with the root stack. Run `docker compose down` when finished, including
 after a failed test run.
 
-Algolia is a hosted service and requires credentials for your own test account;
-the root Compose stack does not provide it. Export `ALGOLIA_DSN` in the shell
-running `composer test`, replacing the placeholders above with your credentials.
+[Algolia](https://www.algolia.com/) is a hosted service and requires credentials
+for your own test account; the root Compose stack does not provide it. Algolia
+offers a [free plan](https://www.algolia.com/pricing/free-plan) that you can use
+for development and testing within its usage limits. Export `ALGOLIA_DSN` in the
+shell running `composer test`, replacing the placeholders above with your credentials.
 
 Run repository-wide lint or apply fixes from the root with:
 
