@@ -53,6 +53,7 @@ class MarshallerTest extends TestCase
             'children' => new Field\ObjectField('children', ['name' => new Field\TextField('name')], multiple: true),
             'tags' => new Field\TextField('tags', multiple: true),
             'labels' => new Field\TextField('labels', multiple: true),
+            'date' => new Field\DateTimeField('date'),
             'dates' => new Field\DateTimeField('dates', multiple: true),
             'metadata' => new Field\JsonObjectField('metadata'),
             'missing' => new Field\TextField('missing'),
@@ -63,6 +64,7 @@ class MarshallerTest extends TestCase
             'children' => [],
             'tags' => [],
             'labels' => [],
+            'date' => null,
             'dates' => [],
             'metadata' => null,
         ];

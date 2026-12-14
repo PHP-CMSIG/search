@@ -117,14 +117,14 @@ final class Marshaller
      */
     private function marshallDateTimeField(string|array|null $value, Field\DateTimeField $field): int|string|array|null
     {
-        if (null === $value) {
-            return null;
+        if ($field->multiple) {
+            /** @var string[]|null $value */
+
+            return \array_map($this->marshallDateTimeFieldValue(...), (array) $value);
         }
 
-        if ($field->multiple) {
-            /** @var string[] $value */
-
-            return \array_map($this->marshallDateTimeFieldValue(...), $value);
+        if (null === $value) {
+            return null;
         }
 
         /** @var string $value */
