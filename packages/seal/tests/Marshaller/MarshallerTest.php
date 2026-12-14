@@ -72,6 +72,7 @@ class MarshallerTest extends TestCase
         $expectedRaw = [...$document, 'metadata' => 'null'];
         self::assertSame($expectedRaw, $raw);
         self::assertSame($document, $marshaller->unmarshall($fields, $raw));
+        self::assertSame(['metadata' => null], $marshaller->unmarshall($fields, ['metadata' => null]));
 
         $flattenMarshaller = new FlattenMarshaller();
         $flattened = $flattenMarshaller->marshall($fields, $document);

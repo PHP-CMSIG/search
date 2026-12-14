@@ -351,12 +351,12 @@ final class Marshaller
      */
     private function unmarshallJsonObjectFields(string|array|null $raw, Field\JsonObjectField $field): array|null
     {
-        if (null === $raw) {
-            return null;
-        }
-
         /** @var bool $multiple */
         $multiple = $field->multiple;
+
+        if (null === $raw) {
+            return $multiple ? [] : null;
+        }
 
         if (!$multiple) {
             /** @var string $raw */
