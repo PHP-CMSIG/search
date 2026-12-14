@@ -54,7 +54,7 @@ final class Marshaller
                 continue;
             }
 
-            if ($field->multiple && !\is_array($document[$field->name]) && (null !== $document[$field->name] || $field instanceof Field\TypedField)) {
+            if ($field->multiple && !\is_array($document[$field->name])) {
                 throw new \RuntimeException('Field "' . $field->name . '" is multiple but value is not an array.');
             }
 
@@ -69,7 +69,6 @@ final class Marshaller
 
             if ($this->addRawFilterTextField
                 && $field instanceof Field\TextField && $field->searchable && ($field->sortable || $field->filterable)
-                && (!$field->multiple || null !== $document[$field->name])
             ) {
                 $rawDocument[$name . '.raw'] = $rawDocument[$name];
             }

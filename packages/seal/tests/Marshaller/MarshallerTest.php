@@ -60,10 +60,10 @@ class MarshallerTest extends TestCase
         $document = [
             'title' => null,
             'child' => null,
-            'children' => null,
+            'children' => [],
             'tags' => [],
-            'labels' => null,
-            'dates' => null,
+            'labels' => [],
+            'dates' => [],
             'metadata' => null,
         ];
 
@@ -72,12 +72,27 @@ class MarshallerTest extends TestCase
         $expectedRaw = [...$document, 'metadata' => 'null'];
         self::assertSame($expectedRaw, $raw);
         self::assertSame($document, $marshaller->unmarshall($fields, $raw));
-        self::assertSame(['metadata' => null], $marshaller->unmarshall($fields, ['metadata' => null]));
+        self::assertSame(
+            ['children' => null, 'labels' => null, 'dates' => null, 'metadata' => null],
+            $marshaller->unmarshall($fields, ['children' => null, 'labels' => null, 'dates' => null, 'metadata' => null]),
+        );
 
         $flattenMarshaller = new FlattenMarshaller();
         $flattened = $flattenMarshaller->marshall($fields, $document);
         self::assertSame($expectedRaw, $flattened);
-        self::assertSame(['tags' => [], 'metadata' => null], $flattenMarshaller->unmarshall($fields, $flattened));
+        self::assertSame(
+            ['children' => [], 'tags' => [], 'labels' => [], 'dates' => [], 'metadata' => null],
+            $flattenMarshaller->unmarshall($fields, $flattened),
+        );
+    }
+
+    public function testMarshallRejectsNullForMultipleFields(): void
+    {
+        $marshaller = new Marshaller();
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Field "tags" is multiple but value is not an array.');
+        $marshaller->marshall(['tags' => new Field\TextField('tags', multiple: true)], ['tags' => null]);
     }
 
     public function testUnmarshallNullTypedAndGeoPointFields(): void
