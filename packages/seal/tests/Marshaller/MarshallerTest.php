@@ -69,13 +69,14 @@ class MarshallerTest extends TestCase
 
         $marshaller = new Marshaller();
         $raw = $marshaller->marshall($fields, $document);
-        self::assertSame($document, $raw);
+        $expectedRaw = [...$document, 'metadata' => 'null'];
+        self::assertSame($expectedRaw, $raw);
         self::assertSame($document, $marshaller->unmarshall($fields, $raw));
 
         $flattenMarshaller = new FlattenMarshaller();
         $flattened = $flattenMarshaller->marshall($fields, $document);
-        self::assertSame($document, $flattened);
-        self::assertSame(['tags' => []], $flattenMarshaller->unmarshall($fields, $flattened));
+        self::assertSame($expectedRaw, $flattened);
+        self::assertSame(['tags' => [], 'metadata' => null], $flattenMarshaller->unmarshall($fields, $flattened));
     }
 
     public function testMarshallDateAsInt(): void

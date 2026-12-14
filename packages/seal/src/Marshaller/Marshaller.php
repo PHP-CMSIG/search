@@ -69,7 +69,7 @@ final class Marshaller
 
             match (true) {
                 $field instanceof Field\ObjectField => $rawDocument[$name] = $this->marshallObjectFields($value, $field), // @phpstan-ignore-line
-                $field instanceof Field\JsonObjectField => $rawDocument[$name] = $this->extractJsonObject($value, $field), // @phpstan-ignore-line
+                $field instanceof Field\JsonObjectField => $rawDocument[$name] = $this->marshallJsonObjectFields($value, $field), // @phpstan-ignore-line
                 $field instanceof Field\TypedField => $rawDocument = \array_replace($rawDocument, $this->marhsallTypedFields($name, $value, $field)), // @phpstan-ignore-line
                 $field instanceof Field\DateTimeField => $rawDocument[$name] = $this->marshallDateTimeField($value, $field), // @phpstan-ignore-line
                 $field instanceof Field\GeoPointField => $rawDocument[$this->geoPointFieldConfig['name'] ?? $name] = $this->marshallGeoPointField($value, $field), // @phpstan-ignore-line
@@ -180,19 +180,19 @@ final class Marshaller
     /**
      * @param array<string, mixed>|array<array<string, mixed>>|null $document
      *
-     * @return string|array<string>|null
+     * @return string|array<string>
      */
-    private function extractJsonObject(array|null $document, Field\JsonObjectField $field): array|string|null
+    private function marshallJsonObjectFields(array|null $document, Field\JsonObjectField $field): array|string
     {
-        if (null === $document) {
-            return null;
-        }
-
         /** @var bool $multiple */
         $multiple = $field->multiple;
 
         if (!$multiple) {
             return \json_encode($document, \JSON_THROW_ON_ERROR);
+        }
+
+        if (null === $document) {
+            return [];
         }
 
         /** @var array<string> $rawDocuments */
@@ -362,7 +362,7 @@ final class Marshaller
             /** @var string $raw */
             $json = \json_decode($raw, true, flags: \JSON_THROW_ON_ERROR);
 
-            /** @var array<string, mixed> */
+            /** @var array<string, mixed>|null */
             return $json;
         }
 
