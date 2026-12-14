@@ -80,6 +80,18 @@ class MarshallerTest extends TestCase
         self::assertSame(['tags' => [], 'metadata' => null], $flattenMarshaller->unmarshall($fields, $flattened));
     }
 
+    public function testUnmarshallNullTypedAndGeoPointFields(): void
+    {
+        $fields = [
+            'block' => new Field\TypedField('block', 'type', ['text' => ['title' => new Field\TextField('title')]]),
+            'location' => new Field\GeoPointField('location'),
+        ];
+        $marshaller = new Marshaller(geoPointFieldConfig: ['name' => 'geo']);
+
+        self::assertSame(['location' => null], $marshaller->unmarshall($fields, ['block' => null, 'geo' => null]));
+        self::assertSame([], $marshaller->unmarshall($fields, []));
+    }
+
     public function testMarshallDateAsInt(): void
     {
         $marshaller = new Marshaller(dateFormat: 'U');

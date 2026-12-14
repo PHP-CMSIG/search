@@ -264,13 +264,11 @@ final class Marshaller
 
             match (true) {
                 $field instanceof Field\JsonObjectField => $document[$field->name] = $this->unmarshallJsonObjectFields($raw[$name], $field), // @phpstan-ignore-line
-                \array_key_exists($name, $raw) && null === $raw[$name]
-                    && !$field instanceof Field\TypedField && !$field instanceof Field\GeoPointField => $document[$field->name] = null,
                 $field instanceof Field\ObjectField => $document[$field->name] = $this->unmarshallObjectFields($raw[$name], $field), // @phpstan-ignore-line
                 $field instanceof Field\TypedField => $document = \array_replace($document, $this->unmarshallTypedFields($name, $raw, $field)),
                 $field instanceof Field\DateTimeField => $document[$name] = $this->unmarshallDateTimeField($raw[$field->name], $field), // @phpstan-ignore-line
                 $field instanceof Field\GeoPointField => $document[$name] = $this->unmarshallGeoPointField($raw, $field),
-                default => $document[$field->name] = $raw[$name] ?? ($field->multiple ? [] : null),
+                default => $document[$field->name] = $raw[$name],
             };
         }
 
@@ -284,6 +282,10 @@ final class Marshaller
      */
     private function unmarshallTypedFields(string $name, array $raw, Field\TypedField $field): array
     {
+        if (!isset($raw[$name])) {
+            return [];
+        }
+
         $documentFields = [];
 
         foreach ($field->types as $type => $typedFields) {
@@ -319,12 +321,16 @@ final class Marshaller
     }
 
     /**
-     * @param array<string, mixed>|array<array<string, mixed>> $raw
+     * @param array<string, mixed>|array<array<string, mixed>>|null $raw
      *
-     * @return array<string, mixed>|array<array<string, mixed>>
+     * @return array<string, mixed>|array<array<string, mixed>>|null
      */
-    private function unmarshallObjectFields(array $raw, Field\ObjectField $field): array
+    private function unmarshallObjectFields(array|null $raw, Field\ObjectField $field): array|null
     {
+        if (null === $raw) {
+            return null;
+        }
+
         if (!$field->multiple) {
             return $this->unmarshall($field->fields, $raw); // @phpstan-ignore-line argument.type
         }
@@ -381,17 +387,17 @@ final class Marshaller
      */
     private function unmarshallDateTimeField(string|int|array|null $value, Field\DateTimeField $field): string|array|null
     {
-        if ($field->multiple) {
-            /** @var string[]|int[]|null $value */
-
-            return \array_map($this->unmarshallDateTimeFieldValue(...), (array) $value);
-        }
-
-        /** @var string|int|null $value */
         if (null === $value) {
             return null;
         }
 
+        if ($field->multiple) {
+            /** @var string[]|int[] $value */
+
+            return \array_map($this->unmarshallDateTimeFieldValue(...), $value);
+        }
+
+        /** @var string|int $value */
         return $this->unmarshallDateTimeFieldValue($value);
     }
 
