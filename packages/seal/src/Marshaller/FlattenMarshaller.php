@@ -90,6 +90,8 @@ final class FlattenMarshaller
      */
     public function unmarshall(array $fields, array $raw): array
     {
+        $raw = \array_filter($raw, static fn ($value) => null !== $value);
+
         $geoFieldName = $this->findGeoFieldName($fields);
         $geoFieldValue = null;
         if (null !== $geoFieldName && \array_key_exists($geoFieldName, $raw)) {
