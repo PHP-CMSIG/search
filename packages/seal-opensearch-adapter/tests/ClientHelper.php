@@ -24,7 +24,7 @@ final class ClientHelper
     {
         if (!self::$client instanceof Client) {
             self::$client = ClientBuilder::create()->setHosts([
-                $_ENV['OPENSEARCH_HOST'] ?? '127.0.0.1:9200',
+                $_ENV['OPENSEARCH_HOST'] ?? '127.0.0.1:9201',
             ])->build();
         }
 

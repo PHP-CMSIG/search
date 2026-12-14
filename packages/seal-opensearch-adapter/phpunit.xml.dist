@@ -11,7 +11,7 @@
         <ini name="error_reporting" value="-1" />
         <ini name="date.timezone" value="Europe/Berlin" />
         <server name="SHELL_VERBOSITY" value="-1" />
-        <env name="OPENSEARCH_HOST" value="127.0.0.1:9200" />
+        <env name="OPENSEARCH_HOST" value="127.0.0.1:9201" />
     </php>
 
     <testsuites>
