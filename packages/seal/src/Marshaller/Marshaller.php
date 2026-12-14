@@ -54,9 +54,14 @@ final class Marshaller
                 continue;
             }
 
+            if ($field instanceof Field\JsonObjectField) {
+                $rawDocument[$name] = $this->extractJsonObject($document[$field->name], $field); // @phpstan-ignore-line
+
+                continue;
+            }
+
             if (null === $document[$field->name]
-                && ($field instanceof Field\ObjectField || $field instanceof Field\JsonObjectField
-                    || ($field->multiple && !$field instanceof Field\TypedField))
+                && ($field instanceof Field\ObjectField || ($field->multiple && !$field instanceof Field\TypedField))
             ) {
                 $rawDocument[$name] = null;
 
@@ -69,7 +74,6 @@ final class Marshaller
 
             match (true) {
                 $field instanceof Field\ObjectField => $rawDocument[$name] = $this->marshallObjectFields($document[$field->name], $field), // @phpstan-ignore-line
-                $field instanceof Field\JsonObjectField => $rawDocument[$name] = $this->marshallJsonObjectFields($document[$field->name], $field), // @phpstan-ignore-line
                 $field instanceof Field\TypedField => $rawDocument = \array_replace($rawDocument, $this->marhsallTypedFields($name, $document[$field->name], $field)), // @phpstan-ignore-line
                 $field instanceof Field\DateTimeField => $rawDocument[$name] = $this->marshallDateTimeField($document[$field->name], $field), // @phpstan-ignore-line
                 $field instanceof Field\GeoPointField => $rawDocument[$this->geoPointFieldConfig['name'] ?? $name] = $this->marshallGeoPointField($document[$field->name], $field), // @phpstan-ignore-line
@@ -178,12 +182,16 @@ final class Marshaller
     }
 
     /**
-     * @param array<string, mixed>|array<array<string, mixed>> $document
+     * @param array<string, mixed>|array<array<string, mixed>>|null $document
      *
-     * @return string|array<string>
+     * @return string|array<string>|null
      */
-    private function marshallJsonObjectFields(array $document, Field\JsonObjectField $field): array|string
+    private function extractJsonObject(array|null $document, Field\JsonObjectField $field): array|string|null
     {
+        if (null === $document) {
+            return null;
+        }
+
         /** @var bool $multiple */
         $multiple = $field->multiple;
 
@@ -263,10 +271,10 @@ final class Marshaller
             }
 
             match (true) {
+                $field instanceof Field\JsonObjectField => $document[$field->name] = $this->hydrateJsonObject($raw[$name], $field), // @phpstan-ignore-line
                 \array_key_exists($name, $raw) && null === $raw[$name]
                     && !$field instanceof Field\TypedField && !$field instanceof Field\GeoPointField => $document[$field->name] = null,
                 $field instanceof Field\ObjectField => $document[$field->name] = $this->unmarshallObjectFields($raw[$name], $field), // @phpstan-ignore-line
-                $field instanceof Field\JsonObjectField => $document[$field->name] = $this->unmarshallJsonObjectFields($raw[$name], $field), // @phpstan-ignore-line
                 $field instanceof Field\TypedField => $document = \array_replace($document, $this->unmarshallTypedFields($name, $raw, $field)),
                 $field instanceof Field\DateTimeField => $document[$name] = $this->unmarshallDateTimeField($raw[$field->name], $field), // @phpstan-ignore-line
                 $field instanceof Field\GeoPointField => $document[$name] = $this->unmarshallGeoPointField($raw, $field),
@@ -341,12 +349,16 @@ final class Marshaller
     }
 
     /**
-     * @param string|string[] $raw
+     * @param string|string[]|null $raw
      *
-     * @return array<string, mixed>|array<array<string, mixed>>
+     * @return array<string, mixed>|array<array<string, mixed>>|null
      */
-    private function unmarshallJsonObjectFields(string|array|null $raw, Field\JsonObjectField $field): array
+    private function hydrateJsonObject(string|array|null $raw, Field\JsonObjectField $field): array|null
     {
+        if (null === $raw) {
+            return null;
+        }
+
         /** @var bool $multiple */
         $multiple = $field->multiple;
 
@@ -356,11 +368,6 @@ final class Marshaller
 
             /** @var array<string, mixed> */
             return $json;
-        }
-
-        /** @var string[]|null $raw */
-        if (null === $raw) {
-            return [];
         }
 
         /** @var array<array<string, mixed>> $documentFields */
