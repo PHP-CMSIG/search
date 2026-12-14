@@ -267,7 +267,7 @@ final class Marshaller
                 $field instanceof Field\TypedField => $document = \array_replace($document, $this->unmarshallTypedFields($name, $raw, $field)),
                 $field instanceof Field\DateTimeField => $document[$name] = $this->unmarshallDateTimeField($raw[$field->name], $field), // @phpstan-ignore-line
                 $field instanceof Field\GeoPointField => $document[$name] = $this->unmarshallGeoPointField($raw, $field),
-                default => $document[$field->name] = $raw[$name],
+                default => $document[$field->name] = $raw[$name] ?? ($field->multiple ? [] : null),
             };
         }
 

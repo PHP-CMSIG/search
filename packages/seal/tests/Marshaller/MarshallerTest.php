@@ -75,7 +75,7 @@ class MarshallerTest extends TestCase
         self::assertSame($expectedRaw, $raw);
         self::assertSame($document, $marshaller->unmarshall($fields, $raw));
         self::assertSame(
-            ['children' => null, 'labels' => null, 'dates' => null, 'metadata' => null],
+            ['children' => null, 'labels' => [], 'dates' => null, 'metadata' => null],
             $marshaller->unmarshall($fields, ['children' => null, 'labels' => null, 'dates' => null, 'metadata' => null]),
         );
 
