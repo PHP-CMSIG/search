@@ -54,6 +54,15 @@ final class Marshaller
                 continue;
             }
 
+            if (null === $document[$field->name]
+                && ($field instanceof Field\ObjectField || $field instanceof Field\JsonObjectField
+                    || ($field->multiple && !$field instanceof Field\TypedField))
+            ) {
+                $rawDocument[$name] = null;
+
+                continue;
+            }
+
             if ($field->multiple && !\is_array($document[$field->name])) {
                 throw new \RuntimeException('Field "' . $field->name . '" is multiple but value is not an array.');
             }
@@ -254,6 +263,8 @@ final class Marshaller
             }
 
             match (true) {
+                \array_key_exists($name, $raw) && null === $raw[$name]
+                    && !$field instanceof Field\TypedField && !$field instanceof Field\GeoPointField => $document[$field->name] = null,
                 $field instanceof Field\ObjectField => $document[$field->name] = $this->unmarshallObjectFields($raw[$name], $field), // @phpstan-ignore-line
                 $field instanceof Field\JsonObjectField => $document[$field->name] = $this->unmarshallJsonObjectFields($raw[$name], $field), // @phpstan-ignore-line
                 $field instanceof Field\TypedField => $document = \array_replace($document, $this->unmarshallTypedFields($name, $raw, $field)),

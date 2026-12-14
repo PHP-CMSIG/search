@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace CmsIg\Seal\Tests\Marshaller;
 
+use CmsIg\Seal\Marshaller\FlattenMarshaller;
 use CmsIg\Seal\Marshaller\Marshaller;
+use CmsIg\Seal\Schema\Field;
 use CmsIg\Seal\Testing\TestingHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +43,35 @@ class MarshallerTest extends TestCase
 
         $documents = TestingHelper::createComplexFixtures();
         $this->assertSame($documents[0], $document);
+    }
+
+    public function testExplicitNullAndEmptyValuesSurviveMarshalling(): void
+    {
+        $fields = [
+            'title' => new Field\TextField('title'),
+            'child' => new Field\ObjectField('child', ['name' => new Field\TextField('name')]),
+            'children' => new Field\ObjectField('children', ['name' => new Field\TextField('name')], multiple: true),
+            'tags' => new Field\TextField('tags', multiple: true),
+            'labels' => new Field\TextField('labels', multiple: true),
+            'dates' => new Field\DateTimeField('dates', multiple: true),
+            'metadata' => new Field\JsonObjectField('metadata'),
+            'missing' => new Field\TextField('missing'),
+        ];
+        $document = [
+            'title' => null,
+            'child' => null,
+            'children' => null,
+            'tags' => [],
+            'labels' => null,
+            'dates' => null,
+            'metadata' => null,
+        ];
+
+        foreach ([new Marshaller(), new FlattenMarshaller()] as $marshaller) {
+            $raw = $marshaller->marshall($fields, $document);
+            self::assertSame($document, $raw);
+            self::assertSame($document, $marshaller->unmarshall($fields, $raw));
+        }
     }
 
     public function testMarshallDateAsInt(): void
