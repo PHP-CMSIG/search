@@ -148,16 +148,12 @@ final class Marshaller
     }
 
     /**
-     * @param array<string, mixed>|null $document
+     * @param array<string, mixed> $document
      *
-     * @return array<string, mixed>|array<array<string, mixed>>|null
+     * @return array<string, mixed>|array<array<string, mixed>>
      */
-    private function marshallObjectFields(array|null $document, Field\ObjectField $field): array|null
+    private function marshallObjectFields(array $document, Field\ObjectField $field): array
     {
-        if (null === $document) {
-            return null;
-        }
-
         if (!$field->multiple) {
             return $this->marshall($field->fields, $document);
         }

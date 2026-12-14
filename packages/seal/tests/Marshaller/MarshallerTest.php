@@ -60,7 +60,6 @@ class MarshallerTest extends TestCase
         ];
         $document = [
             'title' => null,
-            'child' => null,
             'children' => [],
             'tags' => [],
             'labels' => [],
@@ -75,8 +74,8 @@ class MarshallerTest extends TestCase
         self::assertSame($expectedRaw, $raw);
         self::assertSame($document, $marshaller->unmarshall($fields, $raw));
         self::assertSame(
-            ['children' => null, 'labels' => [], 'dates' => [], 'metadata' => null],
-            $marshaller->unmarshall($fields, ['children' => null, 'labels' => null, 'dates' => null, 'metadata' => null]),
+            ['child' => null, 'children' => null, 'labels' => [], 'dates' => [], 'metadata' => null],
+            $marshaller->unmarshall($fields, ['child' => null, 'children' => null, 'labels' => null, 'dates' => null, 'metadata' => null]),
         );
 
         $flattenMarshaller = new FlattenMarshaller();
@@ -86,6 +85,14 @@ class MarshallerTest extends TestCase
             ['children' => [], 'tags' => [], 'labels' => [], 'dates' => [], 'metadata' => null],
             $flattenMarshaller->unmarshall($fields, $flattened),
         );
+    }
+
+    public function testMarshallRejectsNullForObjectFields(): void
+    {
+        $marshaller = new Marshaller();
+
+        $this->expectException(\TypeError::class);
+        $marshaller->marshall(['child' => new Field\ObjectField('child', ['name' => new Field\TextField('name')])], ['child' => null]);
     }
 
     public function testMarshallRejectsNullForMultipleFields(): void
