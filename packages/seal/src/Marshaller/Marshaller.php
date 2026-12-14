@@ -386,17 +386,17 @@ final class Marshaller
      */
     private function unmarshallDateTimeField(string|int|array|null $value, Field\DateTimeField $field): string|array|null
     {
+        if ($field->multiple) {
+            /** @var string[]|int[]|null $value */
+
+            return \array_map($this->unmarshallDateTimeFieldValue(...), (array) $value);
+        }
+
+        /** @var string|int|null $value */
         if (null === $value) {
             return null;
         }
 
-        if ($field->multiple) {
-            /** @var string[]|int[] $value */
-
-            return \array_map($this->unmarshallDateTimeFieldValue(...), $value);
-        }
-
-        /** @var string|int $value */
         return $this->unmarshallDateTimeFieldValue($value);
     }
 
