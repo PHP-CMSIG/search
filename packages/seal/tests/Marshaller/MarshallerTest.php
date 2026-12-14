@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace CmsIg\Seal\Tests\Marshaller;
 
+use CmsIg\Seal\Marshaller\FlattenMarshaller;
 use CmsIg\Seal\Marshaller\Marshaller;
+use CmsIg\Seal\Schema\Field;
 use CmsIg\Seal\Testing\TestingHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +43,77 @@ class MarshallerTest extends TestCase
 
         $documents = TestingHelper::createComplexFixtures();
         $this->assertSame($documents[0], $document);
+    }
+
+    public function testExplicitNullAndEmptyValuesSurviveMarshalling(): void
+    {
+        $fields = [
+            'title' => new Field\TextField('title'),
+            'child' => new Field\ObjectField('child', ['name' => new Field\TextField('name')]),
+            'children' => new Field\ObjectField('children', ['name' => new Field\TextField('name')], multiple: true),
+            'tags' => new Field\TextField('tags', multiple: true),
+            'labels' => new Field\TextField('labels', multiple: true),
+            'date' => new Field\DateTimeField('date'),
+            'dates' => new Field\DateTimeField('dates', multiple: true),
+            'metadata' => new Field\JsonObjectField('metadata'),
+            'missing' => new Field\TextField('missing'),
+        ];
+        $document = [
+            'title' => null,
+            'children' => [],
+            'tags' => [],
+            'labels' => [],
+            'date' => null,
+            'dates' => [],
+            'metadata' => null,
+        ];
+
+        $marshaller = new Marshaller();
+        $raw = $marshaller->marshall($fields, $document);
+        $expectedRaw = [...$document, 'metadata' => 'null'];
+        self::assertSame($expectedRaw, $raw);
+        self::assertSame($document, $marshaller->unmarshall($fields, $raw));
+        self::assertSame(
+            ['child' => null, 'children' => null, 'labels' => [], 'dates' => [], 'metadata' => null],
+            $marshaller->unmarshall($fields, ['child' => null, 'children' => null, 'labels' => null, 'dates' => null, 'metadata' => null]),
+        );
+
+        $flattenMarshaller = new FlattenMarshaller();
+        $flattened = $flattenMarshaller->marshall($fields, $document);
+        self::assertSame($expectedRaw, $flattened);
+        self::assertSame(
+            ['children' => [], 'tags' => [], 'labels' => [], 'dates' => [], 'metadata' => null],
+            $flattenMarshaller->unmarshall($fields, $flattened),
+        );
+    }
+
+    public function testMarshallRejectsNullForObjectFields(): void
+    {
+        $marshaller = new Marshaller();
+
+        $this->expectException(\TypeError::class);
+        $marshaller->marshall(['child' => new Field\ObjectField('child', ['name' => new Field\TextField('name')])], ['child' => null]);
+    }
+
+    public function testMarshallRejectsNullForMultipleFields(): void
+    {
+        $marshaller = new Marshaller();
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Field "tags" is multiple but value is not an array.');
+        $marshaller->marshall(['tags' => new Field\TextField('tags', multiple: true)], ['tags' => null]);
+    }
+
+    public function testUnmarshallNullTypedAndGeoPointFields(): void
+    {
+        $fields = [
+            'block' => new Field\TypedField('block', 'type', ['text' => ['title' => new Field\TextField('title')]]),
+            'location' => new Field\GeoPointField('location'),
+        ];
+        $marshaller = new Marshaller(geoPointFieldConfig: ['name' => 'geo']);
+
+        self::assertSame(['location' => null], $marshaller->unmarshall($fields, ['block' => null, 'geo' => null]));
+        self::assertSame([], $marshaller->unmarshall($fields, []));
     }
 
     public function testMarshallDateAsInt(): void

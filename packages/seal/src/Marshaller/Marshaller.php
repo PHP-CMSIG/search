@@ -169,17 +169,21 @@ final class Marshaller
     }
 
     /**
-     * @param array<string, mixed>|array<array<string, mixed>> $document
+     * @param array<string, mixed>|array<array<string, mixed>>|null $document
      *
      * @return string|array<string>
      */
-    private function marshallJsonObjectFields(array $document, Field\JsonObjectField $field): array|string
+    private function marshallJsonObjectFields(array|null $document, Field\JsonObjectField $field): array|string
     {
         /** @var bool $multiple */
         $multiple = $field->multiple;
 
         if (!$multiple) {
             return \json_encode($document, \JSON_THROW_ON_ERROR);
+        }
+
+        if (null === $document) {
+            return [];
         }
 
         /** @var array<string> $rawDocuments */
@@ -273,6 +277,10 @@ final class Marshaller
      */
     private function unmarshallTypedFields(string $name, array $raw, Field\TypedField $field): array
     {
+        if (!isset($raw[$name])) {
+            return [];
+        }
+
         $documentFields = [];
 
         foreach ($field->types as $type => $typedFields) {
@@ -308,12 +316,16 @@ final class Marshaller
     }
 
     /**
-     * @param array<string, mixed>|array<array<string, mixed>> $raw
+     * @param array<string, mixed>|array<array<string, mixed>>|null $raw
      *
-     * @return array<string, mixed>|array<array<string, mixed>>
+     * @return array<string, mixed>|array<array<string, mixed>>|null
      */
-    private function unmarshallObjectFields(array $raw, Field\ObjectField $field): array
+    private function unmarshallObjectFields(array|null $raw, Field\ObjectField $field): array|null
     {
+        if (null === $raw) {
+            return null;
+        }
+
         if (!$field->multiple) {
             return $this->unmarshall($field->fields, $raw); // @phpstan-ignore-line argument.type
         }
@@ -330,26 +342,25 @@ final class Marshaller
     }
 
     /**
-     * @param string|string[] $raw
+     * @param string|string[]|null $raw
      *
-     * @return array<string, mixed>|array<array<string, mixed>>
+     * @return array<string, mixed>|array<array<string, mixed>>|null
      */
-    private function unmarshallJsonObjectFields(string|array|null $raw, Field\JsonObjectField $field): array
+    private function unmarshallJsonObjectFields(string|array|null $raw, Field\JsonObjectField $field): array|null
     {
         /** @var bool $multiple */
         $multiple = $field->multiple;
+
+        if (null === $raw) {
+            return $multiple ? [] : null;
+        }
 
         if (!$multiple) {
             /** @var string $raw */
             $json = \json_decode($raw, true, flags: \JSON_THROW_ON_ERROR);
 
-            /** @var array<string, mixed> */
+            /** @var array<string, mixed>|null */
             return $json;
-        }
-
-        /** @var string[]|null $raw */
-        if (null === $raw) {
-            return [];
         }
 
         /** @var array<array<string, mixed>> $documentFields */
