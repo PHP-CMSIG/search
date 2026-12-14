@@ -267,7 +267,7 @@ final class Marshaller
             }
 
             match (true) {
-                $field instanceof Field\JsonObjectField => $document[$field->name] = $this->hydrateJsonObject($raw[$name], $field), // @phpstan-ignore-line
+                $field instanceof Field\JsonObjectField => $document[$field->name] = $this->unmarshallJsonObjectFields($raw[$name], $field), // @phpstan-ignore-line
                 \array_key_exists($name, $raw) && null === $raw[$name]
                     && !$field instanceof Field\TypedField && !$field instanceof Field\GeoPointField => $document[$field->name] = null,
                 $field instanceof Field\ObjectField => $document[$field->name] = $this->unmarshallObjectFields($raw[$name], $field), // @phpstan-ignore-line
@@ -349,7 +349,7 @@ final class Marshaller
      *
      * @return array<string, mixed>|array<array<string, mixed>>|null
      */
-    private function hydrateJsonObject(string|array|null $raw, Field\JsonObjectField $field): array|null
+    private function unmarshallJsonObjectFields(string|array|null $raw, Field\JsonObjectField $field): array|null
     {
         if (null === $raw) {
             return null;
