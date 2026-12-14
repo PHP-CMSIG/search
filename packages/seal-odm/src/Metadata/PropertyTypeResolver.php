@@ -16,7 +16,7 @@ namespace CmsIg\Seal\Odm\Metadata;
 /**
  * @internal this class is only intended to be used internally by the Seal ODM package
  *
- * @phpstan-type ResolvedPropertyType array{kind: 'string'|'int'|'float'|'bool'|'datetime'|'object', multiple: bool, nullable: bool, type?: class-string}
+ * @phpstan-type ResolvedPropertyType array{kind: 'string'|'int'|'float'|'bool'|'datetime'|'object'|'json', multiple: bool, nullable: bool, type?: class-string}
  */
 final class PropertyTypeResolver
 {
@@ -119,7 +119,7 @@ final class PropertyTypeResolver
     private function resolveArrayPropertyType(\ReflectionClass $reflectionClass, \ReflectionProperty $property, bool $nullable): array
     {
         $phpDocType = $this->extractPhpDocVarType($property);
-        if (null === $phpDocType || !$phpDocType['multiple']) {
+        if (null === $phpDocType || (!$phpDocType['multiple'] && 'array<string,mixed>' !== $phpDocType['type'])) {
             throw new \RuntimeException(\sprintf(
                 'Array property "%s" on class "%s" requires a supported @var element type declaration.',
                 $property->getName(),
@@ -131,7 +131,7 @@ final class PropertyTypeResolver
             $reflectionClass,
             $property,
             $phpDocType['type'],
-            true,
+            $phpDocType['multiple'],
             $nullable || $phpDocType['nullable'],
         );
     }
@@ -153,6 +153,7 @@ final class PropertyTypeResolver
             'int' => ['kind' => 'int', 'multiple' => $multiple, 'nullable' => $nullable],
             'float' => ['kind' => 'float', 'multiple' => $multiple, 'nullable' => $nullable],
             'bool' => ['kind' => 'bool', 'multiple' => $multiple, 'nullable' => $nullable],
+            'array<string,mixed>' => ['kind' => 'json', 'multiple' => false, 'nullable' => $nullable],
             \DateTimeInterface::class => ['kind' => 'datetime', 'multiple' => $multiple, 'nullable' => $nullable, 'type' => \DateTimeImmutable::class],
             \DateTime::class => ['kind' => 'datetime', 'multiple' => $multiple, 'nullable' => $nullable, 'type' => \DateTime::class],
             \DateTimeImmutable::class => ['kind' => 'datetime', 'multiple' => $multiple, 'nullable' => $nullable, 'type' => \DateTimeImmutable::class],
@@ -269,8 +270,19 @@ final class PropertyTypeResolver
         }
 
         if (\preg_match('/^(array|list)<\s*(.+)\s*>$/', $type, $arrayMatches)) {
-            $genericType = \trim($arrayMatches[2]);
-            $genericTypes = \array_map(trim(...), \explode(',', $genericType));
+            $genericTypes = \array_map(trim(...), \explode(',', $arrayMatches[2]));
+            if ('array' === $arrayMatches[1] && ['string', 'mixed'] === $genericTypes) {
+                return ['type' => 'array<string,mixed>', 'multiple' => false, 'nullable' => $nullable];
+            }
+
+            if (1 !== \count($genericTypes) && ('array' !== $arrayMatches[1] || 2 !== \count($genericTypes) || 'int' !== $genericTypes[0])) {
+                throw new \RuntimeException(\sprintf(
+                    'Array property "%s" on class "%s" must declare a list or use array<string, mixed> for a JSON object.',
+                    $property->getName(),
+                    $property->getDeclaringClass()->getName(),
+                ));
+            }
+
             $elementType = $genericTypes[\count($genericTypes) - 1];
 
             return [

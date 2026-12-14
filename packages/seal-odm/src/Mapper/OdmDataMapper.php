@@ -119,7 +119,7 @@ final class OdmDataMapper implements OdmDataMapperInterface
             $value = $property->getValue($object);
 
             if (null === $value) {
-                if ($field instanceof Field\ObjectField || $field->multiple) {
+                if ($field instanceof Field\ObjectField || $field instanceof Field\JsonObjectField || $field->multiple) {
                     continue;
                 }
 
@@ -131,6 +131,7 @@ final class OdmDataMapper implements OdmDataMapperInterface
             $document[$fieldName] = match (true) {
                 $field instanceof Field\ObjectField => $this->extractObjectField($index, $fieldName, $value, $field),
                 $field instanceof Field\DateTimeField => $this->extractDateTimeField($index, $fieldName, $value, $field),
+                $field instanceof Field\JsonObjectField => $this->validateJsonObject($index, $fieldName, $value),
                 default => $this->extractScalarField($index, $fieldName, $value, $field),
             };
         }
@@ -162,6 +163,7 @@ final class OdmDataMapper implements OdmDataMapperInterface
             $property->setValue($object, match (true) {
                 $field instanceof Field\ObjectField => $this->hydrateObjectField($index, $fieldName, $value, $field),
                 $field instanceof Field\DateTimeField => $this->hydrateDateTimeField($index, $fieldName, $value, $field),
+                $field instanceof Field\JsonObjectField => null === $value ? null : $this->validateJsonObject($index, $fieldName, $value),
                 default => $this->hydrateScalarField($index, $fieldName, $value, $field),
             });
         }
@@ -224,9 +226,9 @@ final class OdmDataMapper implements OdmDataMapperInterface
             return $this->extractObject($index, $value, $field->fields);
         }
 
-        if (!\is_array($value)) {
+        if (!\is_array($value) || !\array_is_list($value)) {
             throw new \RuntimeException(\sprintf(
-                'Object field "%s" on index "%s" expects an array of objects.',
+                'Object field "%s" on index "%s" expects a list of objects.',
                 $fieldName,
                 $index,
             ));
@@ -236,7 +238,7 @@ final class OdmDataMapper implements OdmDataMapperInterface
         foreach ($value as $item) {
             if (!\is_object($item)) {
                 throw new \RuntimeException(\sprintf(
-                    'Object field "%s" on index "%s" expects an array of objects.',
+                    'Object field "%s" on index "%s" expects a list of objects.',
                     $fieldName,
                     $index,
                 ));
@@ -272,9 +274,9 @@ final class OdmDataMapper implements OdmDataMapperInterface
             );
         }
 
-        if (!\is_array($value)) {
+        if (!\is_array($value) || !\array_is_list($value)) {
             throw new \RuntimeException(\sprintf(
-                'Object field "%s" on index "%s" expects an array of documents.',
+                'Object field "%s" on index "%s" expects a list of documents.',
                 $fieldName,
                 $index,
             ));
@@ -311,9 +313,9 @@ final class OdmDataMapper implements OdmDataMapperInterface
             return $value->format('c');
         }
 
-        if (!\is_array($value)) {
+        if (!\is_array($value) || !\array_is_list($value)) {
             throw new \RuntimeException(\sprintf(
-                'DateTime field "%s" on index "%s" expects an array of "%s" instances.',
+                'DateTime field "%s" on index "%s" expects a list of "%s" instances.',
                 $fieldName,
                 $index,
                 \DateTimeInterface::class,
@@ -324,7 +326,7 @@ final class OdmDataMapper implements OdmDataMapperInterface
         foreach ($value as $key => $item) {
             if (!$item instanceof \DateTimeInterface) {
                 throw new \RuntimeException(\sprintf(
-                    'DateTime field "%s" on index "%s" expects an array of "%s" instances.',
+                    'DateTime field "%s" on index "%s" expects a list of "%s" instances.',
                     $fieldName,
                     $index,
                     \DateTimeInterface::class,
@@ -354,9 +356,9 @@ final class OdmDataMapper implements OdmDataMapperInterface
             return $this->hydrateDateTimeValue($index, $fieldName, $value, $field);
         }
 
-        if (!\is_array($value)) {
+        if (!\is_array($value) || !\array_is_list($value)) {
             throw new \RuntimeException(\sprintf(
-                'DateTime field "%s" on index "%s" expects an array of date values.',
+                'DateTime field "%s" on index "%s" expects a list of date values.',
                 $fieldName,
                 $index,
             ));
@@ -400,9 +402,9 @@ final class OdmDataMapper implements OdmDataMapperInterface
 
     private function extractScalarField(string $index, string $fieldName, mixed $value, Field\AbstractField $field): mixed
     {
-        if ($field->multiple && !\is_array($value)) {
+        if ($field->multiple && (!\is_array($value) || !\array_is_list($value))) {
             throw new \RuntimeException(\sprintf(
-                'Field "%s" on index "%s" expects an array value.',
+                'Field "%s" on index "%s" expects a list.',
                 $fieldName,
                 $index,
             ));
@@ -413,15 +415,36 @@ final class OdmDataMapper implements OdmDataMapperInterface
 
     private function hydrateScalarField(string $index, string $fieldName, mixed $value, Field\AbstractField $field): mixed
     {
-        if (null !== $value && $field->multiple && !\is_array($value)) {
+        if (null !== $value && $field->multiple && (!\is_array($value) || !\array_is_list($value))) {
             throw new \RuntimeException(\sprintf(
-                'Field "%s" on index "%s" expects an array document value.',
+                'Field "%s" on index "%s" expects a list.',
                 $fieldName,
                 $index,
             ));
         }
 
         return $value;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateJsonObject(string $index, string $fieldName, mixed $value): array
+    {
+        if (!\is_array($value)) {
+            throw new \RuntimeException(\sprintf('JSON object field "%s" on index "%s" expects an array.', $fieldName, $index));
+        }
+
+        $object = [];
+        foreach ($value as $key => $item) {
+            if (!\is_string($key)) {
+                throw new \RuntimeException(\sprintf('JSON object field "%s" on index "%s" expects string keys.', $fieldName, $index));
+            }
+
+            $object[$key] = $item;
+        }
+
+        return $object;
     }
 
     /**

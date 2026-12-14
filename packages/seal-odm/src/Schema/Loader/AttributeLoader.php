@@ -19,13 +19,11 @@ use CmsIg\Seal\Odm\Attribute\Index as IndexAttribute;
 use CmsIg\Seal\Odm\Metadata\PropertyTypeResolver;
 use CmsIg\Seal\Schema\Field;
 use CmsIg\Seal\Schema\Index;
-use CmsIg\Seal\Schema\Loader\IndexMerger;
 use CmsIg\Seal\Schema\Loader\LoaderInterface;
 use CmsIg\Seal\Schema\Schema;
 
 final class AttributeLoader implements LoaderInterface
 {
-    private readonly IndexMerger $indexMerger;
     private readonly PropertyTypeResolver $propertyTypeResolver;
 
     /**
@@ -34,14 +32,13 @@ final class AttributeLoader implements LoaderInterface
     public function __construct(
         private readonly array $directories,
     ) {
-        $this->indexMerger = new IndexMerger();
         $this->propertyTypeResolver = new PropertyTypeResolver();
     }
 
     public function load(): Schema
     {
-        /** @var array<string, Index> $indexes */
-        $indexes = [];
+        /** @var array<string, array{\ReflectionClass<object>, IndexAttribute}> $documentsByIndex */
+        $documentsByIndex = [];
 
         foreach ($this->directories as $directory) {
             foreach ($this->findPhpFiles($directory) as $filePath) {
@@ -56,12 +53,31 @@ final class AttributeLoader implements LoaderInterface
                         continue;
                     }
 
-                    $indexes = $this->indexMerger->mergeIndexes(
-                        $indexes,
-                        $this->createIndex($reflectionClass, $indexAttribute),
-                    );
+                    if (isset($documentsByIndex[$indexAttribute->name])) {
+                        [$existingClass] = $documentsByIndex[$indexAttribute->name];
+                        $existingClassName = $existingClass->getName();
+                        if ($className === $existingClassName || \is_subclass_of($existingClassName, $className)) {
+                            continue;
+                        }
+
+                        if (!\is_subclass_of($className, $existingClassName)) {
+                            throw new \RuntimeException(\sprintf(
+                                'Index "%s" is declared by unrelated document classes "%s" and "%s".',
+                                $indexAttribute->name,
+                                $existingClassName,
+                                $className,
+                            ));
+                        }
+                    }
+
+                    $documentsByIndex[$indexAttribute->name] = [$reflectionClass, $indexAttribute];
                 }
             }
+        }
+
+        $indexes = [];
+        foreach ($documentsByIndex as $name => [$documentClass, $indexAttribute]) {
+            $indexes[$name] = $this->createIndex($documentClass, $indexAttribute);
         }
 
         return new Schema($indexes);
@@ -239,6 +255,18 @@ final class AttributeLoader implements LoaderInterface
             );
         }
 
+        if ('json' === $resolvedType['kind']) {
+            if (null !== $searchable || $filterable || $sortable || $distinct || $facet) {
+                throw new \RuntimeException(\sprintf(
+                    'JSON object field "%s" on class "%s" does not support searchable, filterable, sortable, distinct or facet flags.',
+                    $property->getName(),
+                    $reflectionClass->getName(),
+                ));
+            }
+
+            return new Field\JsonObjectField($fieldName, options: $options);
+        }
+
         if (true === $searchable && 'string' !== $resolvedType['kind']) {
             throw new \RuntimeException(\sprintf(
                 'Property "%s" on class "%s" does not support searchable=true for inferred type "%s".',
@@ -303,7 +331,7 @@ final class AttributeLoader implements LoaderInterface
     }
 
     /**
-     * @param array{kind: 'string'|'int'|'float'|'bool'|'datetime'|'object', multiple: bool, nullable: bool, type?: class-string} $resolvedType
+     * @param array{kind: 'string'|'int'|'float'|'bool'|'datetime'|'object'|'json', multiple: bool, nullable: bool, type?: class-string} $resolvedType
      *
      * @return array<string, mixed>
      */

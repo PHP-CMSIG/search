@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace CmsIg\Seal\Odm\Tests\Schema;
 
+use CmsIg\Seal\Odm\Metadata\PropertyTypeResolver;
 use CmsIg\Seal\Odm\Schema\Loader\AttributeLoader;
+use CmsIg\Seal\Odm\Tests\Schema\Fixtures\Inheritance\ChildDocument;
 use CmsIg\Seal\Schema\Field;
 use CmsIg\Seal\Schema\Index;
 use CmsIg\Seal\Schema\Loader\PrefixLoader;
@@ -107,6 +109,34 @@ class AttributeLoaderTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('must resolve to a single string or int');
         (new AttributeLoader([__DIR__ . '/Fixtures/InvalidIntIdentifier']))->load();
+    }
+
+    public function testSharedIndexUsesSubclassSchema(): void
+    {
+        $schema = (new AttributeLoader([__DIR__ . '/Fixtures/Inheritance']))->load();
+        $index = $schema->indexes['regression'];
+
+        self::assertSame(['child' => true, 'odm' => ['type' => ChildDocument::class]], $index->options);
+        self::assertSame(['id', 'title'], \array_keys($index->fields));
+    }
+
+    public function testSharedIndexRejectsUnrelatedDocumentClasses(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Index "regression" is declared by unrelated document classes');
+        (new AttributeLoader([__DIR__ . '/Fixtures/Inheritance', __DIR__ . '/Fixtures/Regression']))->load();
+    }
+
+    public function testAssociativeTypedArrayIsRejected(): void
+    {
+        $object = new class() {
+            /** @var array<string, \DateTime> */
+            public array $dates = [];
+        };
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('must declare a list or use array<string, mixed>');
+        (new PropertyTypeResolver())->resolve(new \ReflectionProperty($object, 'dates'));
     }
 
     public function testMultipleStringIdentifierIsRejected(): void

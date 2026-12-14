@@ -29,4 +29,8 @@ class Document
     /** @var array<int, string> Tags with a description. */
     #[Field]
     public array $tags = [];
+
+    /** @var array<string, mixed> */
+    #[Field]
+    public array $metadata = [];
 }

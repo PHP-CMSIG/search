@@ -15,9 +15,11 @@ declare(strict_types=1);
 
 namespace CmsIg\Seal\Odm\Tests\Mapper;
 
+use CmsIg\Seal\Marshaller\Marshaller;
 use CmsIg\Seal\Odm\Mapper\OdmDataMapper;
 use CmsIg\Seal\Odm\Schema\Loader\AttributeLoader;
 use CmsIg\Seal\Odm\Tests\Schema\Fixtures\Dates\Document;
+use CmsIg\Seal\Odm\Tests\Schema\Fixtures\Regression\Document as RegressionDocument;
 use CmsIg\Seal\Schema\Field;
 use CmsIg\Seal\Schema\Index;
 use CmsIg\Seal\Schema\Schema;
@@ -110,11 +112,11 @@ class OdmDataMapperTest extends TestCase
         $object->mutable = new \DateTime('2026-11-26T12:00:00+01:00');
         $object->immutable = new \DateTimeImmutable('2026-07-01T12:00:00+02:00');
         $object->interface = new \DateTime('2026-01-01T12:00:00-05:00');
-        $object->dates = ['first' => new \DateTime('2026-06-01T10:00:00+02:00')];
+        $object->dates = [new \DateTime('2026-06-01T10:00:00+02:00')];
 
         $document = $mapper->objectToArray('dates', $object);
         self::assertSame('2026-11-26T12:00:00+01:00', $document['mutable']);
-        self::assertSame(['first' => '2026-06-01T10:00:00+02:00'], $document['dates']);
+        self::assertSame(['2026-06-01T10:00:00+02:00'], $document['dates']);
         $loaded = $mapper->arrayToObject('dates', $document);
         self::assertInstanceOf(Document::class, $loaded);
         self::assertSame(\DateTime::class, $loaded->mutable::class);
@@ -123,8 +125,8 @@ class OdmDataMapperTest extends TestCase
         self::assertNull($loaded->nullable);
         self::assertSame($object->mutable->getTimestamp(), $loaded->mutable->getTimestamp());
         self::assertSame($object->interface->getTimestamp(), $loaded->interface->getTimestamp());
-        self::assertSame(\DateTime::class, $loaded->dates['first']::class);
-        self::assertSame($object->dates['first']->getTimestamp(), $loaded->dates['first']->getTimestamp());
+        self::assertSame(\DateTime::class, $loaded->dates[0]::class);
+        self::assertSame($object->dates[0]->getTimestamp(), $loaded->dates[0]->getTimestamp());
     }
 
     public function testDateObjectInputsUseConfiguredType(): void
@@ -136,13 +138,13 @@ class OdmDataMapperTest extends TestCase
             'mutable' => $immutable,
             'immutable' => $mutable,
             'interface' => $mutable,
-            'dates' => ['first' => $immutable],
+            'dates' => [$immutable],
         ]);
         self::assertInstanceOf(Document::class, $loaded);
         self::assertSame(\DateTime::class, $loaded->mutable::class);
         self::assertSame(\DateTimeImmutable::class, $loaded->immutable::class);
         self::assertInstanceOf(\DateTimeImmutable::class, $loaded->interface);
-        self::assertSame(\DateTime::class, $loaded->dates['first']::class);
+        self::assertSame(\DateTime::class, $loaded->dates[0]::class);
         self::assertSame($mutable->format('c'), $loaded->mutable->format('c'));
         self::assertNotSame($mutable, $loaded->immutable);
     }
@@ -157,6 +159,42 @@ class OdmDataMapperTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('unsupported ODM type metadata');
         $mapper->arrayToObject('dates', ['mutable' => '2026-11-26T12:00:00+01:00']);
+    }
+
+    public function testJsonObjectRoundTripPreservesKeys(): void
+    {
+        $schema = (new AttributeLoader([__DIR__ . '/../Schema/Fixtures/Regression']))->load();
+        $fields = $schema->indexes['regression']->fields;
+        self::assertInstanceOf(Field\JsonObjectField::class, $fields['metadata']);
+        $mapper = new OdmDataMapper($schema);
+        $marshaller = new Marshaller();
+        $object = new RegressionDocument();
+        $object->metadata = ['language' => 'en', 'options' => ['visible' => true], 'labels' => ['one', 'two']];
+
+        $document = $mapper->objectToArray('regression', $object);
+        $raw = $marshaller->marshall($fields, $document);
+        $loaded = $mapper->arrayToObject('regression', $marshaller->unmarshall($fields, $raw));
+
+        self::assertInstanceOf(RegressionDocument::class, $loaded);
+        self::assertSame($object->metadata, $loaded->metadata);
+    }
+
+    public function testNestedObjectListRejectsAssociativeInput(): void
+    {
+        $object = new class() {
+            /** @var array<string, \stdClass> */
+            public array $children;
+        };
+        $object->children = ['en' => new \stdClass()];
+        $mapper = new OdmDataMapper(new Schema([
+            'articles' => new Index('articles', [
+                'children' => new Field\ObjectField('children', [], multiple: true),
+            ], options: ['odm' => ['type' => $object::class]]),
+        ]));
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('expects a list of objects');
+        $mapper->objectToArray('articles', $object);
     }
 
     private function createInstance(string $schemaDirectory): OdmDataMapper

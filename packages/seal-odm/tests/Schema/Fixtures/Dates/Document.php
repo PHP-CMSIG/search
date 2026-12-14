@@ -35,7 +35,7 @@ class Document
     #[Field]
     public \DateTime|null $nullable = null;
 
-    /** @var array<string, \DateTime> */
+    /** @var list<\DateTime> */
     #[Field]
     public array $dates = [];
 }

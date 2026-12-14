@@ -117,9 +117,14 @@ class mappings throw an exception. `getDocument()` and search results preserve t
 class through PHPDoc generics for IDEs and static analysis. Calling `index(OtherDocument::class)`
 on a search builder returns a new builder for that class, preserving the original builder.
 Schema-wide operations still apply to all indexes, and reindex providers still declare index names.
+When several document classes declare the same index, they must form a single inheritance chain.
+Only the most specific class defines the index.
+Declare its identifier and mapped fields directly on that class.
 
 Supported inferred field types are `string`, `int`, `float`, `bool`, `DateTime`, `DateTimeImmutable`, `DateTimeInterface`,
-object types as nested `ObjectField`s, and `array`/`list` properties with element types declared in PHPDoc.
+object types as nested `ObjectField`s, and lists with element types declared in PHPDoc.
+Lists must have consecutive integer keys starting at zero. Use `array<string, mixed>` for unstructured
+metadata with string keys. The loader maps it to a `JsonObjectField`.
 
 The `OdmDataMapper` creates objects without calling constructors and reads or writes mapped values directly
 through reflected properties. To preserve the metadata required for that behavior, build the schema with
