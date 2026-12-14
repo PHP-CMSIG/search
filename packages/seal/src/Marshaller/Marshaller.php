@@ -54,14 +54,6 @@ final class Marshaller
                 continue;
             }
 
-            if (null === $document[$field->name] && !$field instanceof Field\JsonObjectField
-                && ($field instanceof Field\ObjectField || ($field->multiple && !$field instanceof Field\TypedField))
-            ) {
-                $rawDocument[$name] = null;
-
-                continue;
-            }
-
             if ($field->multiple && !\is_array($document[$field->name]) && (null !== $document[$field->name] || $field instanceof Field\TypedField)) {
                 throw new \RuntimeException('Field "' . $field->name . '" is multiple but value is not an array.');
             }
@@ -77,6 +69,7 @@ final class Marshaller
 
             if ($this->addRawFilterTextField
                 && $field instanceof Field\TextField && $field->searchable && ($field->sortable || $field->filterable)
+                && (!$field->multiple || null !== $document[$field->name])
             ) {
                 $rawDocument[$name . '.raw'] = $rawDocument[$name];
             }
@@ -125,14 +118,14 @@ final class Marshaller
      */
     private function marshallDateTimeField(string|array|null $value, Field\DateTimeField $field): int|string|array|null
     {
-        if ($field->multiple) {
-            /** @var string[]|null $value */
-
-            return \array_map($this->marshallDateTimeFieldValue(...), (array) $value);
-        }
-
         if (null === $value) {
             return null;
+        }
+
+        if ($field->multiple) {
+            /** @var string[] $value */
+
+            return \array_map($this->marshallDateTimeFieldValue(...), $value);
         }
 
         /** @var string $value */
@@ -156,12 +149,16 @@ final class Marshaller
     }
 
     /**
-     * @param array<string, mixed> $document
+     * @param array<string, mixed>|null $document
      *
-     * @return array<string, mixed>|array<array<string, mixed>>
+     * @return array<string, mixed>|array<array<string, mixed>>|null
      */
-    private function marshallObjectFields(array $document, Field\ObjectField $field): array
+    private function marshallObjectFields(array|null $document, Field\ObjectField $field): array|null
     {
+        if (null === $document) {
+            return null;
+        }
+
         if (!$field->multiple) {
             return $this->marshall($field->fields, $document);
         }
