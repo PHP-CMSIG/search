@@ -54,13 +54,8 @@ final class Marshaller
                 continue;
             }
 
-            if ($field instanceof Field\JsonObjectField) {
-                $rawDocument[$name] = $this->extractJsonObject($document[$field->name], $field); // @phpstan-ignore-line
-
-                continue;
-            }
-
-            if (null === $document[$field->name]
+            $value = $document[$field->name];
+            if (null === $value && !$field instanceof Field\JsonObjectField
                 && ($field instanceof Field\ObjectField || ($field->multiple && !$field instanceof Field\TypedField))
             ) {
                 $rawDocument[$name] = null;
@@ -68,16 +63,17 @@ final class Marshaller
                 continue;
             }
 
-            if ($field->multiple && !\is_array($document[$field->name])) {
+            if ($field->multiple && !\is_array($value) && (null !== $value || $field instanceof Field\TypedField)) {
                 throw new \RuntimeException('Field "' . $field->name . '" is multiple but value is not an array.');
             }
 
             match (true) {
-                $field instanceof Field\ObjectField => $rawDocument[$name] = $this->marshallObjectFields($document[$field->name], $field), // @phpstan-ignore-line
-                $field instanceof Field\TypedField => $rawDocument = \array_replace($rawDocument, $this->marhsallTypedFields($name, $document[$field->name], $field)), // @phpstan-ignore-line
-                $field instanceof Field\DateTimeField => $rawDocument[$name] = $this->marshallDateTimeField($document[$field->name], $field), // @phpstan-ignore-line
-                $field instanceof Field\GeoPointField => $rawDocument[$this->geoPointFieldConfig['name'] ?? $name] = $this->marshallGeoPointField($document[$field->name], $field), // @phpstan-ignore-line
-                default => $rawDocument[$name] = $document[$field->name],
+                $field instanceof Field\ObjectField => $rawDocument[$name] = $this->marshallObjectFields($value, $field), // @phpstan-ignore-line
+                $field instanceof Field\JsonObjectField => $rawDocument[$name] = $this->extractJsonObject($value, $field), // @phpstan-ignore-line
+                $field instanceof Field\TypedField => $rawDocument = \array_replace($rawDocument, $this->marhsallTypedFields($name, $value, $field)), // @phpstan-ignore-line
+                $field instanceof Field\DateTimeField => $rawDocument[$name] = $this->marshallDateTimeField($value, $field), // @phpstan-ignore-line
+                $field instanceof Field\GeoPointField => $rawDocument[$this->geoPointFieldConfig['name'] ?? $name] = $this->marshallGeoPointField($value, $field), // @phpstan-ignore-line
+                default => $rawDocument[$name] = $value,
             };
 
             if ($this->addRawFilterTextField
